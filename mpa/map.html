@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicAssembly — Select Location</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #06080f;
+            color: #e2e8f0;
+        }
+
+        #map {
+            height: 100vh;
+            width: 100%;
+            z-index: 1;
+        }
+
+        /* ── Back Button ─────────────────────────────────── */
+        .back-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 500;
+            background: rgba(15, 18, 30, 0.85);
+            backdrop-filter: blur(10px);
+            color: #e2e8f0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50px;
+            padding: 0.55rem 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .back-btn .material-symbols-outlined { font-size: 1.1rem; }
+
+        /* ── Info Panel ──────────────────────────────────── */
+        .info-panel {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 500;
+            background: rgba(15, 18, 30, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 14px;
+            padding: 0.85rem 1.1rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            max-width: 260px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-panel strong {
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-panel .address {
+            color: #a5b4fc;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        /* ── Leaflet Popup Override ──────────────────────── */
+        .leaflet-popup-content-wrapper {
+            background: rgba(15, 18, 30, 0.95) !important;
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(99, 102, 241, 0.2) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(15, 18, 30, 0.95) !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 0.75rem 1rem !important;
+            font-size: 0.85rem !important;
+        }
+
+        .popup-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #a5b4fc;
+            margin-bottom: 0.2rem;
+        }
+
+        .popup-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* ── Use This Address Button ─────────────────────── */
+        .use-address-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            background: rgba(15, 18, 30, 0.95);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .address-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+        }
+
+        .address-text {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .use-address-btn {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.85rem 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .use-address-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.45);
+        }
+
+        .use-address-btn:active {
+            transform: scale(0.98);
+        }
+
+        .use-address-btn .material-symbols-outlined {
+            font-size: 1.2rem;
+        }
+
+        /* ── Toast ───────────────────────────────────────── */
+        .map-toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 600;
+            background: rgba(16, 185, 129, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            opacity: 0;
+            transition: all 0.35s ease;
+            white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .map-toast.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        /* ── Hint text ───────────────────────────────────── */
+        .map-hint {
+            position: fixed;
+            bottom: 10.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 500;
+            background: rgba(15, 18, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50px;
+            padding: 0.4rem 1rem;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+
+        .map-hint .material-symbols-outlined {
+            font-size: 0.85rem;
+            vertical-align: -2px;
+            margin-right: 0.2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Back Button -->
+    <a href="../index.html" class="back-btn" id="back-btn">
+        <span class="material-symbols-outlined">arrow_back</span> Back to App
+    </a>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+        <strong>📍 Location</strong>
+        <div class="address" id="info-address">Hulkoti Rural Engineering College, Hulkoti, Karnataka</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="map-toast" id="map-toast"></div>
+
+    <!-- Hint -->
+    <div class="map-hint">
+        <span class="material-symbols-outlined">touch_app</span>
+        Double-click anywhere on the map to change location
+    </div>
+
+    <!-- Use This Address Panel -->
+    <div class="use-address-panel">
+        <div class="address-label">Selected Address</div>
+        <div class="address-text" id="panel-address">Hulkoti Rural Engineering College, Hulkoti, Karnataka</div>
+        <button class="use-address-btn" id="use-address-btn" onclick="useThisAddress()">
+            <span class="material-symbols-outlined">check_circle</span> Use This Address
+        </button>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        /* ============================================================
+           CivicAssembly — Location Selector
+           Simple map showing Hulkoti REC with "Use This Address" button.
+           Saves address to localStorage → auto-fills Report Issue form.
+           ============================================================ */
+
+        var ADDRESS = 'Hulkoti Rural Engineering College, Hulkoti, Karnataka';
+        var LAT = 15.4225;
+        var LNG = 75.5617;
+
+        // Create map centered on college (doubleClickZoom disabled so we can use dblclick)
+        var map = L.map('map', { doubleClickZoom: false }).setView([LAT, LNG], 16);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Place marker at college
+        var marker = L.marker([LAT, LNG]).addTo(map);
+        marker.bindPopup(
+            '<div class="popup-title">📍 Hulkoti Rural Engineering College</div>' +
+            '<div class="popup-sub">Hulkoti, Karnataka</div>'
+        ).openPopup();
+
+
+        // ════ Double-click to change location ═════════════════════
+        map.on('dblclick', function (e) {
+            var lat = e.latlng.lat;
+            var lng = e.latlng.lng;
+
+            console.log('Double-click at:', lat, lng);
+
+            // Move marker to new position
+            marker.setLatLng([lat, lng]);
+            marker.setPopupContent(
+                '<div class="popup-title">📍 Loading address...</div>' +
+                '<div class="popup-sub">' + lat.toFixed(6) + ', ' + lng.toFixed(6) + '</div>'
+            ).openPopup();
+
+            // Update UI to loading state
+            document.getElementById('panel-address').textContent = 'Fetching address...';
+            document.getElementById('info-address').textContent = 'Fetching address...';
+            showToast('Fetching address for new location...');
+
+            // Reverse geocode the new position
+            reverseGeocode(lat, lng);
+        });
+
+
+        // ════ Reverse Geocode via Nominatim ═════════════════════
+        function reverseGeocode(lat, lng) {
+            var url = 'https://nominatim.openstreetmap.org/reverse?lat=' + lat +
+                      '&lon=' + lng + '&format=json&addressdetails=1&zoom=18';
+
+            fetch(url, { headers: { 'Accept-Language': 'en' } })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Geocoding failed');
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (data && data.display_name) {
+                        // Build clean address from parts
+                        var addr = data.address || {};
+                        var parts = [];
+                        if (addr.road) parts.push(addr.road);
+                        if (addr.neighbourhood) parts.push(addr.neighbourhood);
+                        if (addr.suburb) parts.push(addr.suburb);
+                        if (addr.city || addr.town || addr.village)
+                            parts.push(addr.city || addr.town || addr.village);
+                        if (addr.state) parts.push(addr.state);
+
+                        var newAddress = parts.length > 0 ? parts.join(', ') : data.display_name;
+
+                        // Update global address
+                        ADDRESS = newAddress;
+
+                        // Update marker popup
+                        marker.setPopupContent(
+                            '<div class="popup-title">📍 ' + newAddress + '</div>' +
+                            '<div class="popup-sub">' + lat.toFixed(6) + ', ' + lng.toFixed(6) + '</div>'
+                        );
+
+                        // Update all UI text
+                        document.getElementById('panel-address').textContent = newAddress;
+                        document.getElementById('info-address').textContent = newAddress;
+                        showToast('✓ Address updated!');
+                    } else {
+                        geocodeFallback(lat, lng);
+                    }
+                })
+                .catch(function (err) {
+                    console.warn('Geocoding error:', err);
+                    geocodeFallback(lat, lng);
+                });
+        }
+
+        function geocodeFallback(lat, lng) {
+            var coordAddress = lat.toFixed(6) + ', ' + lng.toFixed(6);
+            ADDRESS = coordAddress;
+
+            marker.setPopupContent(
+                '<div class="popup-title">📍 Selected Location</div>' +
+                '<div class="popup-sub">Address unavailable</div>' +
+                '<div class="popup-sub">' + coordAddress + '</div>'
+            );
+
+            document.getElementById('panel-address').textContent = 'Coordinates: ' + coordAddress;
+            document.getElementById('info-address').textContent = coordAddress;
+            showToast('Address unavailable — using coordinates.', true);
+        }
+
+
+        // ════ Toast Helper ════════════════════════════════════
+        function showToast(message, isError) {
+            var toast = document.getElementById('map-toast');
+            toast.textContent = message;
+            toast.className = 'map-toast show' + (isError ? ' error' : '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(function () {
+                toast.className = 'map-toast';
+            }, 3000);
+        }
+
+
+        // ════ Use This Address ════════════════════════════════
+        function useThisAddress() {
+            localStorage.setItem('civicassembly_selected_location', ADDRESS);
+
+            showToast('✓ Address saved! Returning to form...');
+
+            setTimeout(function () {
+                window.close();
+                setTimeout(function () {
+                    window.location.href = '../index.html#report';
+                }, 500);
+            }, 800);
+        }
+
+
+        // Picker mode: update back button
+        if (new URLSearchParams(window.location.search).get('picker') === 'true') {
+            var backBtn = document.getElementById('back-btn');
+            backBtn.href = 'javascript:void(0)';
+            backBtn.onclick = function () {
+                window.close();
+                history.back();
+            };
+        }
+    </script>
+
+</body>
+
+</html>

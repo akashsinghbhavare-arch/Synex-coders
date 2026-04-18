@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicAssembly — Admin Panel</title>
+  <meta name="description" content="CivicAssembly Admin Dashboard — Manage civic issues, users, and view analytics." />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Admin Styles -->
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ====== Sidebar Navigation ====== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="material-symbols-outlined brand-icon">shield_person</span>
+      <div>
+        <h1 class="brand-title">CivicAssembly</h1>
+        <p class="brand-sub">Admin Console</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+        <span class="material-symbols-outlined">space_dashboard</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="issues" id="nav-issues">
+        <span class="material-symbols-outlined">report</span>
+        <span>Issues</span>
+      </a>
+      <a href="#" class="nav-item" data-section="users" id="nav-users">
+        <span class="material-symbols-outlined">group</span>
+        <span>Users</span>
+      </a>
+      <a href="#" class="nav-item" data-section="rewards" id="nav-rewards">
+        <span class="material-symbols-outlined">redeem</span>
+        <span>Rewards</span>
+      </a>
+      <a href="#" class="nav-item" data-section="fund-requests" id="nav-fund-requests">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <span>Fund Requests</span>
+      </a>
+      <a href="#" class="nav-item" data-section="funding-analytics" id="nav-funding-analytics">
+        <span class="material-symbols-outlined">finance</span>
+        <span>Funding Analytics</span>
+      </a>
+      <a href="#" class="nav-item" data-section="analytics" id="nav-analytics">
+        <span class="material-symbols-outlined">monitoring</span>
+        <span>Analytics</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="../index.html" class="nav-item nav-back">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Back to Site</span>
+      </a>
+      <button class="nav-item nav-logout" id="btn-logout">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ====== Mobile Top Bar ====== -->
+  <header class="mobile-topbar" id="mobile-topbar">
+    <button class="hamburger" id="hamburger-btn">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <span class="mobile-brand">Admin Console</span>
+    <span class="material-symbols-outlined mobile-avatar">admin_panel_settings</span>
+  </header>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ====== Main Content Area ====== -->
+  <main class="main-content" id="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header" id="page-header">
+      <div>
+        <h2 class="page-title" id="page-title">Dashboard</h2>
+        <p class="page-subtitle" id="page-subtitle">Overview of civic issues and platform activity</p>
+      </div>
+      <div class="header-actions">
+        <div class="notif-bell-wrap" id="notif-bell-wrap">
+          <button class="btn-refresh" id="btn-notifications" title="Notifications">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="notif-badge hidden" id="notif-badge">0</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notif-dropdown">
+            <div class="notif-dropdown-header">
+              <h4>Notifications</h4>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-mark-all" id="btn-mark-all-read" title="Mark all read">
+                  <span class="material-symbols-outlined" style="font-size:16px">done_all</span>
+                </button>
+                <button class="btn-mark-all" id="btn-close-notif" title="Close">
+                  <span class="material-symbols-outlined" style="font-size:16px">close</span>
+                </button>
+              </div>
+            </div>
+            <div class="notif-list" id="notif-list">
+              <p class="empty-state" style="padding:1rem; font-size:0.8rem">No notifications</p>
+            </div>
+          </div>
+        </div>
+        <button class="btn-refresh" id="btn-refresh" title="Refresh Data">
+          <span class="material-symbols-outlined">refresh</span>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== DASHBOARD SECTION ========== -->
+    <section class="section active" id="section-dashboard">
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card stat-total">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">assignment</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Total Issues</p>
+            <h3 class="stat-value" id="stat-total">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">pending_actions</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Pending</p>
+            <h3 class="stat-value" id="stat-pending">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-progress">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">autorenew</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">In Progress</p>
+            <h3 class="stat-value" id="stat-progress">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-resolved">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Resolved</p>
+            <h3 class="stat-value" id="stat-resolved">—</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Charts Row -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">Issue Status Distribution</h3>
+          <div class="chart-wrap">
+            <canvas id="chart-status-doughnut"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Category Breakdown</h3>
+          <div class="chart-wrap">
+            <canvas id="chart-category-bar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Points Overview Row -->
+      <div class="points-overview-section">
+        <h3 class="card-title" style="margin-bottom:16px;">
+          <span class="material-symbols-outlined" style="font-size:1.1rem; vertical-align:middle; color:#fbbf24;">stars</span>
+          Points & Rewards Overview
+        </h3>
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card stat-points">
+            <div class="stat-icon-wrap">
+              <span class="material-symbols-outlined">stars</span>
+            </div>
+            <div class="stat-info">
+              <p class="stat-label">Total Points</p>
+              <h3 class="stat-value" id="stat-total-points">—</h3>
+            </div>
+          </div>
+          <div class="stat-card stat-avg-points">
+            <div class="stat-icon-wrap">
+              <span class="material-symbols-outlined">equalizer</span>
+            </div>
+            <div class="stat-info">
+              <p class="stat-label">Avg Points</p>
+              <h3 class="stat-value" id="stat-avg-points">—</h3>
+            </div>
+          </div>
+          <div class="stat-card stat-rewards-count">
+            <div class="stat-icon-wrap">
+              <span class="material-symbols-outlined">redeem</span>
+            </div>
+            <div class="stat-info">
+              <p class="stat-label">Rewards Available</p>
+              <h3 class="stat-value" id="stat-rewards-count">—</h3>
+            </div>
+          </div>
+          <div class="stat-card stat-redemptions-count">
+            <div class="stat-icon-wrap">
+              <span class="material-symbols-outlined">shopping_cart</span>
+            </div>
+            <div class="stat-info">
+              <p class="stat-label">Redemptions</p>
+              <h3 class="stat-value" id="stat-redemptions-count">—</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">Top Contributors by Points</h3>
+            <div class="chart-wrap">
+              <canvas id="chart-points-bar"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Points Distribution</h3>
+            <div class="chart-wrap">
+              <canvas id="chart-points-doughnut"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Issues Preview -->
+      <div class="card">
+        <h3 class="card-title">Recent Issues</h3>
+        <div class="table-responsive">
+          <table class="data-table" id="table-recent-issues">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Title</th>
+                <th>Reporter</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Votes</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="8" class="empty-state">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ISSUES SECTION ========== -->
+    <section class="section" id="section-issues">
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="filter-status">Status:</label>
+          <select id="filter-status" class="filter-select">
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Forwarded to Government">Forwarded to Govt</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-category">Category:</label>
+          <select id="filter-category" class="filter-select">
+            <option value="all">All</option>
+          </select>
+        </div>
+        <div class="search-wrap">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="text" id="search-issues" class="search-input" placeholder="Search issues…" />
+        </div>
+      </div>
+
+      <!-- Issues Table -->
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table govt-table" id="table-all-issues">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Title</th>
+                <th>Reported By</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Votes</th>
+                <th>Support</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="11" class="empty-state">Loading issues…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== USERS SECTION ========== -->
+    <section class="section" id="section-users">
+      <div class="stats-grid stats-grid-small">
+        <div class="stat-card stat-users">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Total Users</p>
+            <h3 class="stat-value" id="stat-users">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-admins">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">admin_panel_settings</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Admins</p>
+            <h3 class="stat-value" id="stat-admins">—</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send Alert to Users -->
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3 class="card-title"><span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#f59e0b;">campaign</span> Send Alert to Users</h3>
+        <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div style="flex:1; min-width:200px;">
+            <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px; color:var(--text-muted);">Alert Message</label>
+            <input type="text" id="alert-message-input" class="filter-input" placeholder="Enter alert message for all users…" style="width:100%; padding:10px 14px; font-size:0.88rem;" />
+          </div>
+          <button class="btn-primary" id="btn-send-alert" style="white-space:nowrap; padding:10px 20px;">
+            <span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle;">send</span> Send Alert
+          </button>
+        </div>
+      </div>
+
+      <!-- Registered Users (Expandable List) -->
+      <div class="card">
+        <h3 class="card-title">Registered Users</h3>
+        <div id="users-list-container">
+          <p class="empty-state" style="padding:1.5rem;">Loading users…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== REWARDS SECTION ========== -->
+    <section class="section" id="section-rewards">
+      <div class="stats-grid stats-grid-small" style="max-width:700px;">
+        <div class="stat-card stat-rewards-count">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">redeem</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Total Rewards</p>
+            <h3 class="stat-value" id="stat-rewards-total">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-redemptions-count">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">shopping_cart</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Total Redemptions</p>
+            <h3 class="stat-value" id="stat-redemptions-total">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-points">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">stars</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Points Redeemed</p>
+            <h3 class="stat-value" id="stat-points-redeemed">—</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rewards Catalog -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <h3 class="card-title" style="margin:0;">
+            <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#a78bfa;">inventory_2</span>
+            Rewards Catalog
+          </h3>
+          <button class="btn-primary" onclick="openRewardModal()" style="font-size:0.78rem; padding:6px 14px; display:flex; align-items:center; gap:4px;">
+            <span class="material-symbols-outlined" style="font-size:16px;">add</span> Create Reward
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="table-rewards">
+            <thead>
+              <tr>
+                <th>Reward</th>
+                <th>Description</th>
+                <th>Points</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="empty-state">Loading rewards…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Redemption History -->
+      <div class="card">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#fbbf24;">history</span>
+          Redemption History
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table" id="table-redemptions">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Reward</th>
+                <th>Points Spent</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="4" class="empty-state">Loading redemptions…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FUND REQUESTS SECTION ========== -->
+    <section class="section" id="section-fund-requests">
+      <div class="stats-grid">
+        <div class="stat-card stat-fund-balance">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">account_balance_wallet</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Current Balance</p>
+            <h3 class="stat-value" id="admin-wallet-balance">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-fund-total">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">receipt_long</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Total Requests</p>
+            <h3 class="stat-value" id="admin-fund-total">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-fund-pending">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">pending_actions</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Pending</p>
+            <h3 class="stat-value" id="admin-fund-pending">—</h3>
+          </div>
+        </div>
+        <div class="stat-card stat-fund-approved">
+          <div class="stat-icon-wrap">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Approved</p>
+            <h3 class="stat-value" id="admin-fund-approved">—</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Request Fund Form -->
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:var(--accent-primary-hover);">add_card</span>
+          Request Fund from Government
+        </h3>
+        <div class="fund-request-form">
+          <div class="fund-form-row">
+            <div class="fund-form-group">
+              <label>Amount (₹) <span style="color:#ef4444;">*</span></label>
+              <input type="number" id="fund-req-amount" class="filter-input" placeholder="e.g. 50000" min="1" />
+            </div>
+            <div class="fund-form-group">
+              <label>Purpose <span style="color:#ef4444;">*</span></label>
+              <input type="text" id="fund-req-purpose" class="filter-input" placeholder="e.g. Road repair budget" />
+            </div>
+          </div>
+          <div class="fund-form-group" style="margin-bottom:12px;">
+            <label>Description</label>
+            <textarea id="fund-req-description" class="filter-input" rows="3" placeholder="Provide details about this fund request..."></textarea>
+          </div>
+          <button class="btn-primary" id="btn-submit-fund-request" style="padding:10px 24px;">
+            <span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle;">send</span> Submit Request
+          </button>
+        </div>
+      </div>
+
+      <!-- Request History -->
+      <div class="card">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#a78bfa;">history</span>
+          Request History
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table" id="admin-table-fund-requests">
+            <thead>
+              <tr>
+                <th>Amount</th>
+                <th>Purpose</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="empty-state">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FUNDING & REWARD ANALYTICS SECTION (READ-ONLY) ========== -->
+    <section class="section" id="section-funding-analytics">
+      <div class="card" style="margin-bottom:1.5rem; padding:16px 20px; background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.15); border-radius:10px;">
+        <p style="margin:0; font-size:0.82rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:16px; color:#818cf8;">visibility</span>
+          <strong>View Only</strong> — Funding data managed by Government. This is a read-only view.
+        </p>
+      </div>
+
+      <!-- Funding Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card stat-fund-weekly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">date_range</span></div>
+          <div class="stat-info"><p class="stat-label">Weekly Funding</p><h3 class="stat-value" id="admin-funding-weekly">₹0</h3></div>
+        </div>
+        <div class="stat-card stat-fund-monthly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">calendar_month</span></div>
+          <div class="stat-info"><p class="stat-label">Monthly Funding</p><h3 class="stat-value" id="admin-funding-monthly">₹0</h3></div>
+        </div>
+        <div class="stat-card stat-fund-yearly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">event_note</span></div>
+          <div class="stat-info"><p class="stat-label">Yearly Funding</p><h3 class="stat-value" id="admin-funding-yearly">₹0</h3></div>
+        </div>
+        <div class="stat-card stat-fund-total-all">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">payments</span></div>
+          <div class="stat-info"><p class="stat-label">Total Sanctioned</p><h3 class="stat-value" id="admin-funding-total">₹0</h3></div>
+        </div>
+      </div>
+
+      <!-- Funding Charts -->
+      <div class="charts-grid">
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Sanctions Trend (Monthly)</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="admin-chart-sanctions-trend"></canvas></div>
+        </div>
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Approved Fund Requests (Monthly)</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="admin-chart-fund-trend"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Reward Analytics -->
+      <h3 style="margin-top:2rem; margin-bottom:1rem; font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined" style="color:#fbbf24;">redeem</span> Reward Analytics
+      </h3>
+      <div class="stats-grid stats-grid-small" style="max-width:700px;">
+        <div class="stat-card stat-rewards-count">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">redeem</span></div>
+          <div class="stat-info"><p class="stat-label">Weekly Rewards</p><h3 class="stat-value" id="admin-rewards-weekly">0</h3></div>
+        </div>
+        <div class="stat-card stat-avg-points">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">stars</span></div>
+          <div class="stat-info"><p class="stat-label">Monthly Rewards</p><h3 class="stat-value" id="admin-rewards-monthly">0</h3></div>
+        </div>
+        <div class="stat-card stat-points">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">emoji_events</span></div>
+          <div class="stat-info"><p class="stat-label">Yearly Rewards</p><h3 class="stat-value" id="admin-rewards-yearly">0</h3></div>
+        </div>
+      </div>
+
+      <div class="charts-grid" style="margin-top:1rem;">
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Reward Redemptions (Monthly)</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="admin-chart-rewards-trend"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ANALYTICS SECTION ========== -->
+    <section class="section" id="section-analytics">
+      <div class="charts-grid">
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Issues by Status</h3>
+          <div class="chart-wrap chart-wrap-large">
+            <canvas id="chart-analytics-status"></canvas>
+          </div>
+        </div>
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Issues by Category</h3>
+          <div class="chart-wrap chart-wrap-large">
+            <canvas id="chart-analytics-category"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====== Toast Container ====== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ====== "Forwarded to Authority" Modal ====== -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal-dialog">
+      <span class="material-symbols-outlined modal-icon">verified</span>
+      <h3 class="modal-title">Forwarded to Authority</h3>
+      <p class="modal-body" id="modal-message">This issue has been approved and forwarded to the relevant government department for action.</p>
+      <button class="btn-primary" id="modal-close-btn">OK</button>
+    </div>
+  </div>
+
+  <!-- ====== Points Management Modal ====== -->
+  <div class="modal-overlay hidden" id="points-modal-overlay">
+    <div class="modal-dialog" style="max-width:400px; text-align:left;">
+      <h3 class="modal-title" style="margin-bottom:1rem;"><span class="material-symbols-outlined" style="vertical-align:middle; color:var(--accent-primary);">stars</span> Manage Points</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;" id="points-user-info">User: —</p>
+      <div style="margin-bottom:1rem;">
+        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Points Amount</label>
+        <input type="number" id="points-amount" class="filter-input" placeholder="e.g. 50" style="width:100%; padding:10px 14px; font-size:0.9rem;" />
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Reason</label>
+        <input type="text" id="points-reason" class="filter-input" placeholder="e.g. Active contributor" style="width:100%; padding:10px 14px; font-size:0.9rem;" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" id="btn-add-points" style="flex:1;">+ Add Points</button>
+        <button class="btn-action btn-reject" id="btn-deduct-points" style="flex:1;">- Deduct</button>
+      </div>
+      <button class="btn-action" id="btn-close-points-modal" style="width:100%; margin-top:8px;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ====== Image Preview Modal ====== -->
+  <div class="modal-overlay hidden" id="image-modal-overlay" onclick="closeImageModal(event)">
+    <div class="image-modal-content">
+      <button class="image-modal-close" onclick="closeImageModal(event, true)" title="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img id="image-modal-img" alt="Full preview" />
+    </div>
+  </div>
+
+  <!-- ====== Reward Create/Edit Modal ====== -->
+  <div class="modal-overlay hidden" id="reward-modal-overlay">
+    <div class="modal-dialog" style="max-width:440px;">
+      <span class="material-symbols-outlined modal-icon" style="color:#a78bfa;">redeem</span>
+      <h3 class="modal-title" id="reward-modal-title">Create Reward</h3>
+      <div style="text-align:left; display:flex; flex-direction:column; gap:12px; margin:16px 0;">
+        <div>
+          <label style="font-size:0.78rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Name *</label>
+          <input type="text" class="form-input" id="reward-field-name" placeholder="e.g. Free Plant Sapling" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Description</label>
+          <textarea class="form-input" id="reward-field-desc" placeholder="Short description..." rows="2" style="width:100%; resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div style="flex:1;">
+            <label style="font-size:0.78rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Points Required *</label>
+            <input type="number" class="form-input" id="reward-field-points" placeholder="e.g. 100" min="1" style="width:100%;" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.78rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Icon Name</label>
+            <input type="text" class="form-input" id="reward-field-icon" placeholder="e.g. park" style="width:100%;" />
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="reward-field-active" checked />
+          <label for="reward-field-active" style="font-size:0.82rem; color:var(--text-secondary);">Available to users</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeRewardModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveReward()">Save Reward</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Firebase SDK (v10.7.1 — Compat Build) ====== -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <!-- Admin JS -->
+  <script src="admin.js"></script>
+
+</body>
+</html>

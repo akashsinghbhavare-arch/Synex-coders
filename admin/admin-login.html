@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicAssembly — Admin Login</title>
+  <meta name="description" content="Admin login portal for CivicAssembly Civic Tech platform." />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Login Styles -->
+  <link rel="stylesheet" href="admin-login.css" />
+</head>
+<body>
+
+  <!-- Animated Background Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Login Container -->
+  <div class="login-wrapper">
+
+    <!-- Brand Header -->
+    <div class="login-brand">
+      <div class="brand-icon-wrap">
+        <span class="material-symbols-outlined">shield_person</span>
+      </div>
+      <h1 class="brand-name">CivicAssembly</h1>
+      <p class="brand-tagline">Admin Control Center</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card">
+      <div class="card-header">
+        <h2 class="card-title">Welcome Back</h2>
+        <p class="card-subtitle">Sign in to access the admin dashboard</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" autocomplete="off">
+
+        <!-- Email Field -->
+        <div class="input-group">
+          <label for="admin-email" class="input-label">Email Address</label>
+          <div class="input-wrap">
+            <span class="material-symbols-outlined input-icon">mail</span>
+            <input
+              type="email"
+              id="admin-email"
+              class="input-field"
+              placeholder="admin@example.com"
+              required
+              autofocus
+            />
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="input-group">
+          <label for="admin-password" class="input-label">Password</label>
+          <div class="input-wrap">
+            <span class="material-symbols-outlined input-icon">lock</span>
+            <input
+              type="password"
+              id="admin-password"
+              class="input-field"
+              placeholder="Enter your password"
+              required
+            />
+            <button type="button" class="toggle-password" id="toggle-password" title="Show password">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message hidden" id="error-message">
+          <span class="material-symbols-outlined">error</span>
+          <span id="error-text">Invalid Admin Credentials</span>
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit" class="btn-login" id="btn-login">
+          <span class="btn-text">Sign In</span>
+          <span class="material-symbols-outlined btn-arrow">arrow_forward</span>
+        </button>
+
+      </form>
+
+      <!-- Portal Links -->
+      <a href="../index.html" class="back-link">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to CivicAssembly
+      </a>
+      <a href="../govt/govt-login.html" class="back-link" style="margin-top:0.5rem;">
+        <span class="material-symbols-outlined">account_balance</span>
+        Government Login
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <p class="login-footer">&copy; 2024 CivicAssembly — Authorized Personnel Only</p>
+  </div>
+
+  <!-- Login JS -->
+  <script src="admin-login.js"></script>
+
+</body>
+</html>

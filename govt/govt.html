@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicAssembly — Government Dashboard</title>
+  <meta name="description" content="Government dashboard for managing civic issues, sanctions, and department work." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="govt.css" />
+</head>
+<body>
+
+  <!-- ═══ Sidebar ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="material-symbols-outlined brand-icon">account_balance</span>
+      <div>
+        <div class="brand-title">CivicAssembly</div>
+        <div class="brand-sub">Government Portal</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <span class="material-symbols-outlined">dashboard</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-section="issues">
+        <span class="material-symbols-outlined">assignment</span> Forwarded Issues
+      </a>
+      <a href="#" class="nav-item" data-section="department">
+        <span class="material-symbols-outlined">domain</span> Department Work
+      </a>
+      <a href="#" class="nav-item" data-section="users">
+        <span class="material-symbols-outlined">group</span> Users
+      </a>
+      <a href="#" class="nav-item" data-section="rewards">
+        <span class="material-symbols-outlined">redeem</span> Rewards
+      </a>
+      <a href="#" class="nav-item" data-section="fund-requests">
+        <span class="material-symbols-outlined">account_balance_wallet</span> Fund Requests
+      </a>
+      <a href="#" class="nav-item" data-section="funding-analytics">
+        <span class="material-symbols-outlined">finance</span> Funding Analytics
+      </a>
+      <a href="#" class="nav-item" data-section="analytics">
+        <span class="material-symbols-outlined">monitoring</span> Analytics
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="../admin/admin-login.html" class="nav-item nav-back">
+        <span class="material-symbols-outlined">admin_panel_settings</span> Admin Panel
+      </a>
+      <button class="nav-item nav-logout" id="btn-logout">
+        <span class="material-symbols-outlined">logout</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══ Mobile Top Bar ═══ -->
+  <div class="mobile-topbar" id="mobile-topbar">
+    <button class="hamburger" id="hamburger-btn">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <span class="mobile-brand">Govt Portal</span>
+    <span class="material-symbols-outlined mobile-avatar">account_circle</span>
+  </div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <p class="page-subtitle" id="page-subtitle">Government overview of civic issues and work progress</p>
+      </div>
+      <button class="btn-refresh" id="btn-refresh">
+        <span class="material-symbols-outlined">refresh</span> Refresh
+      </button>
+    </div>
+
+    <!-- ═══ SECTION: Dashboard ═══ -->
+    <section class="section active" id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card stat-forwarded">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">forward_to_inbox</span></div>
+          <div><div class="stat-label">Forwarded</div><div class="stat-value" id="stat-forwarded">0</div></div>
+        </div>
+        <div class="stat-card stat-approved">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">verified</span></div>
+          <div><div class="stat-label">Approved</div><div class="stat-value" id="stat-approved">0</div></div>
+        </div>
+        <div class="stat-card stat-work">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">engineering</span></div>
+          <div><div class="stat-label">In Work</div><div class="stat-value" id="stat-inwork">0</div></div>
+        </div>
+        <div class="stat-card stat-completed">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">task_alt</span></div>
+          <div><div class="stat-label">Completed</div><div class="stat-value" id="stat-completed">0</div></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">Issues by Status</h3>
+          <div class="chart-wrap"><canvas id="chart-dash-status"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Issues by Category</h3>
+          <div class="chart-wrap"><canvas id="chart-dash-category"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Recent Forwarded Issues</h3>
+        <div class="table-responsive">
+          <table class="data-table" id="table-recent">
+            <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Forwarded Issues ═══ -->
+    <section class="section" id="section-issues">
+      <div class="card">
+        <h3 class="card-title">Issues Forwarded by Admin</h3>
+        <p class="card-desc">Review, approve, or reject issues forwarded from the Admin panel.</p>
+        <div class="table-responsive">
+          <table class="data-table" id="table-forwarded">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Department Work ═══ -->
+    <section class="section" id="section-department">
+      <!-- Department Stats Summary -->
+      <div class="stats-grid dept-stats-grid">
+        <div class="stat-card stat-dept-total">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">inventory_2</span></div>
+          <div><div class="stat-label">Total Issues</div><div class="stat-value" id="dept-stat-total">0</div></div>
+        </div>
+        <div class="stat-card stat-dept-pending">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">pending_actions</span></div>
+          <div><div class="stat-label">Pending</div><div class="stat-value" id="dept-stat-pending">0</div></div>
+        </div>
+        <div class="stat-card stat-dept-progress">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">engineering</span></div>
+          <div><div class="stat-label">In Progress</div><div class="stat-value" id="dept-stat-progress">0</div></div>
+        </div>
+        <div class="stat-card stat-dept-resolved">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">task_alt</span></div>
+          <div><div class="stat-label">Resolved</div><div class="stat-value" id="dept-stat-resolved">0</div></div>
+        </div>
+        <div class="stat-card stat-dept-rejected">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">block</span></div>
+          <div><div class="stat-label">Rejected</div><div class="stat-value" id="dept-stat-rejected">0</div></div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="dept-toolbar">
+        <div class="dept-search-wrap">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" id="dept-search" class="dept-search-input" placeholder="Search by title, category, or location..." />
+        </div>
+        <div class="dept-filters-row">
+          <div class="filter-group">
+            <label>Category:</label>
+            <select id="dept-filter-category" class="filter-select">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Work Status:</label>
+            <select id="dept-filter-work" class="filter-select">
+              <option value="all">All</option>
+              <option value="Not Started">Not Started</option>
+              <option value="Started">Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Sort:</label>
+            <select id="dept-sort" class="filter-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="status">By Status</option>
+              <option value="category">By Category</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Filter Tabs -->
+      <div class="dept-tabs" id="dept-tabs">
+        <button class="dept-tab active" data-filter="all">
+          <span class="material-symbols-outlined">apps</span> All
+          <span class="tab-count" id="tab-count-all">0</span>
+        </button>
+        <button class="dept-tab" data-filter="pending">
+          <span class="material-symbols-outlined">schedule</span> Pending
+          <span class="tab-count" id="tab-count-pending">0</span>
+        </button>
+        <button class="dept-tab" data-filter="in-progress">
+          <span class="material-symbols-outlined">autorenew</span> In Progress
+          <span class="tab-count" id="tab-count-in-progress">0</span>
+        </button>
+        <button class="dept-tab" data-filter="forwarded">
+          <span class="material-symbols-outlined">send</span> Forwarded
+          <span class="tab-count" id="tab-count-forwarded">0</span>
+        </button>
+        <button class="dept-tab" data-filter="resolved">
+          <span class="material-symbols-outlined">check_circle</span> Resolved
+          <span class="tab-count" id="tab-count-resolved">0</span>
+        </button>
+        <button class="dept-tab" data-filter="rejected">
+          <span class="material-symbols-outlined">cancel</span> Rejected
+          <span class="tab-count" id="tab-count-rejected">0</span>
+        </button>
+      </div>
+
+      <!-- Issues Table -->
+      <div class="card">
+        <div class="dept-card-header">
+          <h3 class="card-title"><span class="material-symbols-outlined" style="font-size:1.1rem; vertical-align:middle; color:var(--accent-primary);">list_alt</span> All Reported Issues</h3>
+          <span class="dept-issue-count" id="dept-showing-count">Showing 0 issues</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="table-department">
+            <thead>
+              <tr>
+                <th style="width:30px"></th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Work Status</th>
+                <th>Sanction ₹</th>
+                <th>Support</th>
+                <th>Reported</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Users ═══ -->
+    <section class="section" id="section-users">
+      <div class="stats-grid stats-grid-small">
+        <div class="stat-card stat-users">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">group</span></div>
+          <div><div class="stat-label">Total Users</div><div class="stat-value" id="stat-users">0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Registered Users</h3>
+        <div class="table-responsive">
+          <table class="data-table" id="table-users">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Analytics ═══ -->
+    <section class="section" id="section-analytics">
+      <div class="charts-grid">
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">All Issues by Status</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="chart-analytics-status"></canvas></div>
+        </div>
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Issues by Category</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="chart-analytics-category"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Rewards ═══ -->
+    <section class="section" id="section-rewards">
+      <div class="stats-grid stats-grid-small" style="max-width:700px;">
+        <div class="stat-card stat-rewards-total">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">redeem</span></div>
+          <div><div class="stat-label">Total Rewards</div><div class="stat-value" id="govt-stat-rewards-total">0</div></div>
+        </div>
+        <div class="stat-card stat-redemptions-total">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">shopping_cart</span></div>
+          <div><div class="stat-label">Total Redemptions</div><div class="stat-value" id="govt-stat-redemptions-total">0</div></div>
+        </div>
+        <div class="stat-card stat-points-redeemed">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">stars</span></div>
+          <div><div class="stat-label">Points Redeemed</div><div class="stat-value" id="govt-stat-points-redeemed">0</div></div>
+        </div>
+      </div>
+
+      <!-- Rewards Catalog -->
+      <div class="card">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#a78bfa;">inventory_2</span>
+          Rewards Catalog
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table" id="govt-table-rewards">
+            <thead><tr><th>Reward</th><th>Description</th><th>Required Points</th><th>Icon</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty-state">Loading rewards…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Redemption History -->
+      <div class="card">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:#fbbf24;">history</span>
+          Redemption History
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table" id="govt-table-redemptions">
+            <thead><tr><th>User</th><th>Reward</th><th>Points Spent</th><th>Date</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty-state">Loading redemptions…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Fund Requests ═══ -->
+    <section class="section" id="section-fund-requests">
+      <div class="stats-grid">
+        <div class="stat-card stat-fund-total">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">receipt_long</span></div>
+          <div><div class="stat-label">Total Requests</div><div class="stat-value" id="govt-fund-total">0</div></div>
+        </div>
+        <div class="stat-card stat-fund-pending">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">pending_actions</span></div>
+          <div><div class="stat-label">Pending</div><div class="stat-value" id="govt-fund-pending">0</div></div>
+        </div>
+        <div class="stat-card stat-fund-approved">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">check_circle</span></div>
+          <div><div class="stat-label">Approved</div><div class="stat-value" id="govt-fund-approved">0</div></div>
+        </div>
+        <div class="stat-card stat-fund-rejected">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">cancel</span></div>
+          <div><div class="stat-label">Rejected</div><div class="stat-value" id="govt-fund-rejected">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined" style="font-size:1rem; vertical-align:middle; color:var(--accent-primary);">account_balance_wallet</span>
+          Fund Requests from Admin
+        </h3>
+        <p class="card-desc">Review and approve or reject fund requests submitted by the Admin.</p>
+        <div class="table-responsive">
+          <table class="data-table" id="govt-table-fund-requests">
+            <thead>
+              <tr>
+                <th>Amount</th>
+                <th>Purpose</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="6" class="empty-state">Loading fund requests…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: Funding Analytics ═══ -->
+    <section class="section" id="section-funding-analytics">
+      <!-- Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card stat-fund-weekly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">date_range</span></div>
+          <div><div class="stat-label">Weekly Funding</div><div class="stat-value" id="govt-funding-weekly">₹0</div></div>
+        </div>
+        <div class="stat-card stat-fund-monthly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">calendar_month</span></div>
+          <div><div class="stat-label">Monthly Funding</div><div class="stat-value" id="govt-funding-monthly">₹0</div></div>
+        </div>
+        <div class="stat-card stat-fund-yearly">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">event_note</span></div>
+          <div><div class="stat-label">Yearly Funding</div><div class="stat-value" id="govt-funding-yearly">₹0</div></div>
+        </div>
+        <div class="stat-card stat-fund-total-all">
+          <div class="stat-icon-wrap"><span class="material-symbols-outlined">payments</span></div>
+          <div><div class="stat-label">Total Sanctioned</div><div class="stat-value" id="govt-funding-total-all">₹0</div></div>
+        </div>
+      </div>
+
+      <!-- Sanctions Trend Chart -->
+      <div class="charts-grid">
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Sanctions Trend (Monthly)</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="chart-sanctions-trend"></canvas></div>
+        </div>
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Approved Fund Requests (Monthly)</h3>
+          <div class="chart-wrap chart-wrap-large"><canvas id="chart-fund-requests-trend"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ Sanction Modal ═══ -->
+  <div class="modal-overlay hidden" id="sanction-modal">
+    <div class="modal-dialog">
+      <span class="material-symbols-outlined modal-icon">payments</span>
+      <h3 class="modal-title">Enter Sanction Amount</h3>
+      <p class="modal-body" id="sanction-modal-issue">Issue: —</p>
+      <div class="sanction-input-wrap">
+        <span class="currency-symbol">₹</span>
+        <input type="number" id="sanction-amount" class="sanction-input" placeholder="e.g. 50000" min="1" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="sanction-cancel">Cancel</button>
+        <button class="btn-primary" id="sanction-submit">Submit & Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Forward Confirmation Modal ═══ -->
+  <div class="modal-overlay hidden" id="confirm-modal">
+    <div class="modal-dialog">
+      <span class="material-symbols-outlined modal-icon modal-icon-success">check_circle</span>
+      <h3 class="modal-title" id="confirm-title">Success</h3>
+      <p class="modal-body" id="confirm-message">Action completed successfully.</p>
+      <button class="btn-primary" id="confirm-close">OK</button>
+    </div>
+  </div>
+
+  <!-- ═══ Fund Approval Confirmation Modal ═══ -->
+  <div class="modal-overlay hidden" id="fund-approve-modal">
+    <div class="modal-dialog">
+      <span class="material-symbols-outlined modal-icon modal-icon-success">account_balance_wallet</span>
+      <h3 class="modal-title">Approve Fund Request?</h3>
+      <p class="modal-body" id="fund-approve-info">Amount: —</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="fund-approve-cancel">Cancel</button>
+        <button class="btn-primary" id="fund-approve-confirm">Approve & Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Image Preview Modal ═══ -->
+  <div class="modal-overlay hidden" id="image-modal-overlay" onclick="closeImageModal(event)">
+    <div style="position:relative; max-width:90vw; max-height:90vh;">
+      <button onclick="closeImageModal(event, true)" title="Close" style="position:absolute; top:-12px; right:-12px; width:36px; height:36px; border-radius:50%; background:rgba(30,30,50,0.9); border:1px solid rgba(255,255,255,0.15); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:10;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img id="image-modal-img" alt="Full preview" style="max-width:90vw; max-height:85vh; border-radius:10px; object-fit:contain; box-shadow:0 8px 40px rgba(0,0,0,0.6);" />
+    </div>
+  </div>
+
+  <!-- ═══ Toast ═══ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Govt JS -->
+  <script src="govt.js"></script>
+
+</body>
+</html>
